@@ -1,0 +1,9 @@
+[zabuton]
+name=Zabuton apps
+baseurl=https://github.com/zabuton-app/packages/releases/download/
+type=rpm-md
+enabled=1
+autorefresh=1
+gpgcheck=0
+repo_gpgcheck=1
+gpgkey=https://raw.githubusercontent.com/zabuton-app/packages/main/zabuton-archive-key.asc

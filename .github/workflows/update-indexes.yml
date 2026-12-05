@@ -1,4 +1,4 @@
-name: Update index
+name: Update indexes
 
 on:
   schedule:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       force:
-        description: Rebuild even if the index lists the latest .deb
+        description: Rebuild even if the indexes list the latest packages
         type: boolean
         default: false
 
@@ -14,7 +14,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: update-index
+  group: update-indexes
   cancel-in-progress: false
 
 jobs:
@@ -23,17 +23,24 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install apt-ftparchive
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends apt-utils
+      - name: Install apt-ftparchive and createrepo_c
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends apt-utils createrepo-c rpm
 
       - name: Import the signing key
         env:
           APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
         run: printf '%s\n' "$APT_SIGNING_KEY" | gpg --batch --import
 
-      - name: Build and publish the index
+      - name: APT index
         env:
           GH_TOKEN: ${{ github.token }}
           APPS: meguri
           FORCE: ${{ inputs.force || false }}
-        run: scripts/build-index.sh
+        run: scripts/build-apt-index.sh
+
+      - name: RPM repository metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APPS: meguri
+          FORCE: ${{ inputs.force || false }}
+        run: scripts/build-rpm-repodata.sh
