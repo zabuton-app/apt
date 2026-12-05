@@ -9,11 +9,11 @@
 set -euo pipefail
 
 OWNER=zabuton-app
-INDEX_REPO="$OWNER/apt"
+INDEX_REPO="$OWNER/packages"
 INDEX_TAG=index
 # apt compares Suite with the directory in the source line; without it, it
 # warns "Conflicting distribution".
-SUITE="apt/releases/download/$INDEX_TAG/"
+SUITE="packages/releases/download/$INDEX_TAG/"
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
